@@ -11,7 +11,7 @@ export const exportToCSV = (tasks: Task[]) => {
       const formattedTime = `${hours}h ${minutes}m`
       
       return [
-        `"${task.name}"`,
+        `"${task.name.replace(/"/g, '""')}"`,
         task.timeSpent,
         `"${formattedTime}"`,
         task.category,

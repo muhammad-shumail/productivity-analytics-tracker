@@ -100,7 +100,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
           padding: 20,
           font: {
             size: 12,
-            weight: '500'
+            weight: 500
           }
         },
         onHover: (event: any, legendItem: any) => {
@@ -123,7 +123,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
         displayColors: true,
         titleFont: {
           size: 14,
-          weight: 'bold'
+          weight: 'bold' as const
         },
         bodyFont: {
           size: 13
@@ -167,7 +167,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
           color: isDark ? '#9CA3AF' : '#6B7280',
           font: {
             size: 11,
-            weight: '500'
+            weight: 500
           },
           maxRotation: 45,
           padding: 10
@@ -188,7 +188,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
           color: isDark ? '#9CA3AF' : '#6B7280',
           font: {
             size: 11,
-            weight: '500'
+            weight: 500
           },
           padding: 10,
           callback: (value: any) => {
@@ -212,7 +212,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
           color: isDark ? '#9CA3AF' : '#6B7280',
           font: {
             size: 11,
-            weight: '500'
+            weight: 500
           },
           padding: 10
         },
@@ -223,7 +223,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
     },
     animation: {
       duration: 1000,
-      easing: 'easeInOutQuart'
+      easing: 'easeInOutQuart' as const
     }
   }), [isDark])
 

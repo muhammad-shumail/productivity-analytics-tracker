@@ -46,19 +46,19 @@ A comprehensive web application for tracking tasks, analyzing productivity patte
 
 ### Prerequisites
 - Node.js 18+ 
-- npm or yarn
+- pnpm
 
 ### Installation
 
 1. Clone or download the project files
 2. Install dependencies:
 \`\`\`bash
-npm install
+pnpm install
 \`\`\`
 
 3. Run the development server:
 \`\`\`bash
-npm run dev
+pnpm dev
 \`\`\`
 
 4. Open [http://localhost:3000](http://localhost:3000) in your browser
@@ -66,8 +66,8 @@ npm run dev
 ### Build for Production
 
 \`\`\`bash
-npm run build
-npm start
+pnpm build
+pnpm start
 \`\`\`
 
 ## Project Structure

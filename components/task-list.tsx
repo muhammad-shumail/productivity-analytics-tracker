@@ -13,7 +13,7 @@ interface TaskListProps {
 
 export default function TaskList({ tasks: propTasks }: TaskListProps) {
   const { tasks: storeTasks, deleteTask } = useTaskStore()
-  const [editingTask, setEditingTask] = useState(null)
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null)
 
   // Use provided tasks or fall back to store tasks (for backward compatibility)

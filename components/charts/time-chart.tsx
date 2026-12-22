@@ -128,7 +128,7 @@ export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: Time
           padding: 20,
           font: {
             size: 12,
-            weight: '500'
+            weight: 500
           }
         }
       },
@@ -144,7 +144,7 @@ export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: Time
         displayColors: true,
         titleFont: {
           size: 14,
-          weight: 'bold'
+          weight: 'bold' as const
         },
         bodyFont: {
           size: 13
@@ -177,7 +177,7 @@ export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: Time
           color: isDark ? '#9CA3AF' : '#6B7280',
           font: {
             size: 11,
-            weight: '500'
+            weight: 500
           },
           maxRotation: 45,
           padding: 10
@@ -195,7 +195,7 @@ export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: Time
           color: isDark ? '#9CA3AF' : '#6B7280',
           font: {
             size: 11,
-            weight: '500'
+            weight: 500
           },
           padding: 10,
           callback: (value: any) => {
@@ -222,7 +222,7 @@ export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: Time
     },
     animation: {
       duration: 1000,
-      easing: 'easeInOutQuart'
+      easing: 'easeInOutQuart' as const
     }
   }), [isDark])
 

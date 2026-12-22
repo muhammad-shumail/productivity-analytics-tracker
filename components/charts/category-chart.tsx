@@ -57,7 +57,7 @@ export default function CategoryChart({ tasks: propTasks }: CategoryChartProps) 
           pointStyle: 'circle',
           font: {
             size: 12,
-            weight: '500'
+            weight: 500
           },
           generateLabels: (chart: any) => {
             const data = chart.data
@@ -90,7 +90,7 @@ export default function CategoryChart({ tasks: propTasks }: CategoryChartProps) 
         displayColors: true,
         titleFont: {
           size: 14,
-          weight: 'bold'
+          weight: 'bold' as const
         },
         bodyFont: {
           size: 13
@@ -128,7 +128,7 @@ export default function CategoryChart({ tasks: propTasks }: CategoryChartProps) 
       animateRotate: true,
       animateScale: true,
       duration: 1000,
-      easing: 'easeInOutQuart'
+      easing: 'easeInOutQuart' as const
     }
   }), [isDark, chartConfig.total, tasks])
 
