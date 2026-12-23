@@ -35,7 +35,7 @@ A comprehensive web application for tracking tasks, analyzing productivity patte
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14, React 18, TypeScript
+- **Frontend**: Next.js 15, React 18, TypeScript
 - **State Management**: Zustand with persistence middleware
 - **Charts**: Chart.js with react-chartjs-2
 - **Styling**: TailwindCSS with custom design system
