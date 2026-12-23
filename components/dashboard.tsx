@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { Clock } from 'lucide-react'
+import { daysInRange, inRange, toDateKey } from '@/lib/dates'
 import { useTaskStore } from '@/stores/task-store'
 import StatsCards from '@/components/stats-cards'
 import TimeChart from '@/components/charts/time-chart'
@@ -14,19 +15,16 @@ export default function Dashboard() {
   const { tasks } = useTaskStore()
 
   const stats = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0]
-    const thisWeekStart = new Date()
-    thisWeekStart.setDate(thisWeekStart.getDate() - thisWeekStart.getDay())
-    const thisWeekStartStr = thisWeekStart.toISOString().split('T')[0]
-
+    const today = toDateKey()
     const todayTasks = tasks.filter(task => task.date === today)
-    const thisWeekTasks = tasks.filter(task => task.date >= thisWeekStartStr)
+    const thisWeekTasks = inRange(tasks, 'week')
+    const weekDays = daysInRange('week', [])
 
     return {
       todayTime: todayTasks.reduce((sum, task) => sum + task.timeSpent, 0),
       weekTime: thisWeekTasks.reduce((sum, task) => sum + task.timeSpent, 0),
       totalTasks: tasks.length,
-      avgDaily: thisWeekTasks.length > 0 ? Math.round(thisWeekTasks.reduce((sum, task) => sum + task.timeSpent, 0) / 7) : 0
+      avgDaily: thisWeekTasks.length > 0 ? Math.round(thisWeekTasks.reduce((sum, task) => sum + task.timeSpent, 0) / weekDays) : 0
     }
   }, [tasks])
 
@@ -49,10 +47,10 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 md:p-6 space-y-6">
       <StatsCards stats={stats} />
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>Daily Time Tracking</CardTitle>

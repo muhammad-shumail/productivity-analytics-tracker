@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { Calendar, TrendingUp, BarChart3, PieChart } from 'lucide-react'
+import { inRange, Range } from '@/lib/dates'
 import { useTaskStore } from '@/stores/task-store'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,38 +15,10 @@ import AnalyticsStats from '@/components/analytics-stats'
 
 export default function AnalyticsPage() {
   const { tasks } = useTaskStore()
-  const [timeRange, setTimeRange] = useState('week')
+  const [timeRange, setTimeRange] = useState<Range>('week')
   const [chartType, setChartType] = useState('time')
 
-  const filteredData = useMemo(() => {
-    const now = new Date()
-    let startDate: Date
-
-    switch (timeRange) {
-      case 'today':
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-        break
-      case 'week':
-        startDate = new Date(now)
-        startDate.setDate(now.getDate() - now.getDay())
-        break
-      case 'month':
-        startDate = new Date(now.getFullYear(), now.getMonth(), 1)
-        break
-      case 'quarter':
-        const quarter = Math.floor(now.getMonth() / 3)
-        startDate = new Date(now.getFullYear(), quarter * 3, 1)
-        break
-      case 'year':
-        startDate = new Date(now.getFullYear(), 0, 1)
-        break
-      default:
-        startDate = new Date(0) // All time
-    }
-
-    const startDateStr = startDate.toISOString().split('T')[0]
-    return tasks.filter(task => task.date >= startDateStr)
-  }, [tasks, timeRange])
+  const filteredData = useMemo(() => inRange(tasks, timeRange), [tasks, timeRange])
 
   const renderChart = () => {
     switch (chartType) {
@@ -70,7 +43,7 @@ export default function AnalyticsPage() {
   ]
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 md:p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -96,7 +69,7 @@ export default function AnalyticsPage() {
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Time Range
               </label>
-              <Select value={timeRange} onValueChange={setTimeRange}>
+              <Select value={timeRange} onValueChange={(value) => setTimeRange(value as Range)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -150,7 +123,7 @@ export default function AnalyticsPage() {
       </Card>
 
       {/* Additional Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>Category Distribution</CardTitle>

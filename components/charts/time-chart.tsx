@@ -14,6 +14,7 @@ import {
   Filler
 } from 'chart.js'
 import { useTaskStore, Task } from '@/stores/task-store'
+import { Range, series } from '@/lib/dates'
 import { useThemeStore } from '@/stores/theme-store'
 
 ChartJS.register(
@@ -29,10 +30,10 @@ ChartJS.register(
 
 interface TimeChartProps {
   tasks?: Task[]
-  timeRange?: string
+  timeRange?: Range
 }
 
-export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: TimeChartProps) {
+export default function TimeChart({ tasks: propTasks, timeRange = 'last7' }: TimeChartProps) {
   const { tasks: storeTasks } = useTaskStore()
   const { isDark } = useThemeStore()
   const [hoveredPoint, setHoveredPoint] = useState<number | null>(null)
@@ -42,71 +43,8 @@ export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: Time
 
   // Stable base configuration
   const chartConfig = useMemo(() => {
-    let days = 7
-    let dateFormat: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }
-    
-    switch (timeRange) {
-      case 'today':
-        days = 24
-        dateFormat = { hour: 'numeric' }
-        break
-      case 'month':
-        days = 30
-        dateFormat = { day: 'numeric', month: 'short' }
-        break
-      case 'year':
-        days = 12
-        dateFormat = { month: 'short' }
-        break
-    }
-
-    let dateArray: string[] = []
-    let labels: string[] = []
-
-    if (timeRange === 'today') {
-      dateArray = Array.from({ length: 24 }, (_, i) => {
-        const date = new Date()
-        date.setHours(i, 0, 0, 0)
-        return date.toISOString()
-      })
-      labels = dateArray.map(date => 
-        new Date(date).toLocaleDateString('en-US', { hour: 'numeric' })
-      )
-    } else if (timeRange === 'year') {
-      dateArray = Array.from({ length: 12 }, (_, i) => {
-        const date = new Date()
-        date.setMonth(i, 1)
-        return date.toISOString().split('T')[0]
-      })
-      labels = dateArray.map(date => 
-        new Date(date).toLocaleDateString('en-US', { month: 'short' })
-      )
-    } else {
-      const numDays = Math.min(days, 30)
-      dateArray = Array.from({ length: numDays }, (_, i) => {
-        const date = new Date()
-        date.setDate(date.getDate() - (numDays - 1 - i))
-        return date.toISOString().split('T')[0]
-      })
-      labels = dateArray.map(date => 
-        new Date(date).toLocaleDateString('en-US', dateFormat)
-      )
-    }
-
-    const timeByDate = tasks.reduce((acc, task) => {
-      const key = timeRange === 'today' ? task.createdAt.split('T')[0] : 
-                  timeRange === 'year' ? task.date.substring(0, 7) : task.date
-      acc[key] = (acc[key] || 0) + task.timeSpent
-      return acc
-    }, {} as Record<string, number>)
-
-    const data = dateArray.map(date => {
-      const key = timeRange === 'today' ? date.split('T')[0] : 
-                  timeRange === 'year' ? date.substring(0, 7) : date
-      return timeByDate[key] || 0
-    })
-
-    return { labels, data }
+    const { labels, minutes } = series(tasks, timeRange)
+    return { labels, data: minutes }
   }, [tasks, timeRange])
 
   // Stable options
@@ -187,6 +125,7 @@ export default function TimeChart({ tasks: propTasks, timeRange = 'week' }: Time
         }
       },
       y: {
+        beginAtZero: true,
         grid: {
           color: isDark ? 'rgba(55, 65, 81, 0.3)' : 'rgba(243, 244, 246, 0.8)',
           drawBorder: false,

@@ -13,6 +13,7 @@ import {
   Legend,
   Filler
 } from 'chart.js'
+import { Range, series } from '@/lib/dates'
 import { useThemeStore } from '@/stores/theme-store'
 import { Task } from '@/stores/task-store'
 
@@ -29,7 +30,7 @@ ChartJS.register(
 
 interface ProductivityChartProps {
   tasks: Task[]
-  timeRange: string
+  timeRange: Range
 }
 
 export default function ProductivityChart({ tasks, timeRange }: ProductivityChartProps) {
@@ -39,47 +40,8 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
 
   // Stable base configuration
   const chartConfig = useMemo(() => {
-    let days = 7
-    let dateFormat: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }
-    
-    switch (timeRange) {
-      case 'month':
-        days = 30
-        dateFormat = { day: 'numeric', month: 'short' }
-        break
-      case 'quarter':
-        days = 90
-        dateFormat = { month: 'short', day: 'numeric' }
-        break
-      case 'year':
-        days = 365
-        dateFormat = { month: 'short' }
-        break
-    }
-
-    const dateArray = Array.from({ length: Math.min(days, 30) }, (_, i) => {
-      const date = new Date()
-      date.setDate(date.getDate() - (Math.min(days, 30) - 1 - i))
-      return date.toISOString().split('T')[0]
-    })
-
-    const timeByDate = tasks.reduce((acc, task) => {
-      acc[task.date] = (acc[task.date] || 0) + task.timeSpent
-      return acc
-    }, {} as Record<string, number>)
-
-    const taskCountByDate = tasks.reduce((acc, task) => {
-      acc[task.date] = (acc[task.date] || 0) + 1
-      return acc
-    }, {} as Record<string, number>)
-
-    const timeData = dateArray.map(date => timeByDate[date] || 0)
-    const taskData = dateArray.map(date => taskCountByDate[date] || 0)
-    const labels = dateArray.map(date => 
-      new Date(date).toLocaleDateString('en-US', dateFormat)
-    )
-
-    return { labels, timeData, taskData }
+    const { labels, minutes, counts } = series(tasks, timeRange)
+    return { labels, timeData: minutes, taskData: counts }
   }, [tasks, timeRange])
 
   // Stable options
@@ -177,6 +139,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
         }
       },
       y: {
+        beginAtZero: true,
         type: 'linear' as const,
         display: true,
         position: 'left' as const,
@@ -202,6 +165,7 @@ export default function ProductivityChart({ tasks, timeRange }: ProductivityChar
         }
       },
       y1: {
+        beginAtZero: true,
         type: 'linear' as const,
         display: true,
         position: 'right' as const,

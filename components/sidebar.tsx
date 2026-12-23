@@ -21,9 +21,9 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
 
   return (
     <>
-      <div className="w-64 bg-white dark:bg-gray-800 shadow-lg border-r border-gray-200 dark:border-gray-700 transition-colors duration-200">
-        <div className="p-6">
-          <div className="flex items-center space-x-2 mb-8">
+      <div className="w-full shrink-0 md:w-64 bg-white dark:bg-gray-800 shadow-lg border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-700 transition-colors duration-200">
+        <div className="p-3 md:p-6">
+          <div className="hidden md:flex items-center space-x-2 mb-8">
             <Clock className="w-8 h-8 text-blue-600 dark:text-blue-400" />
             <span className="text-xl font-bold text-gray-900 dark:text-white">
               TimeTracker
@@ -32,20 +32,20 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
           
           <Button
             onClick={() => setShowTaskForm(true)}
-            className="w-full mb-6 bg-blue-600 hover:bg-blue-700 text-white"
+            className="w-full mb-3 md:mb-6 bg-blue-600 hover:bg-blue-700 text-white"
           >
             <Plus className="w-4 h-4 mr-2" />
             Add Task
           </Button>
           
-          <nav className="space-y-2">
+          <nav className="flex gap-1 md:block md:space-y-2">
             {menuItems.map((item) => {
               const Icon = item.icon
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors duration-200 ${
+                  className={`flex-1 md:w-full flex items-center justify-center md:justify-start gap-2 md:gap-3 px-2 md:px-4 py-2 md:py-3 rounded-lg text-left transition-colors duration-200 ${
                     activeTab === item.id
                       ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
                       : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'

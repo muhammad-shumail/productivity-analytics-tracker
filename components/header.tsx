@@ -16,25 +16,26 @@ export default function Header() {
 
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 transition-colors duration-200">
-      <div className="px-6 py-4 flex items-center justify-between">
+      <div className="px-4 py-3 md:px-6 md:py-4 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-lg md:text-2xl font-bold text-gray-900 dark:text-white">
             Productivity Tracker
           </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="hidden sm:block text-sm text-gray-600 dark:text-gray-400">
             Track your time and boost productivity
           </p>
         </div>
         
-        <div className="flex items-center space-x-4">
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             onClick={handleExport}
             variant="outline"
             size="sm"
             className="flex items-center space-x-2"
+            aria-label="Export CSV"
           >
             <Download className="w-4 h-4" />
-            <span>Export CSV</span>
+            <span className="hidden sm:inline">Export CSV</span>
           </Button>
           
           <Button
@@ -42,6 +43,7 @@ export default function Header() {
             variant="ghost"
             size="sm"
             className="p-2"
+            aria-label="Toggle dark mode"
           >
             {isDark ? (
               <Sun className="w-5 h-5" />

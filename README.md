@@ -1,6 +1,6 @@
 # Productivity Analytics Tracker
 
-A comprehensive web application for tracking tasks, analyzing productivity patterns, and visualizing time management data.
+A web application for tracking tasks, analyzing productivity patterns, and visualizing time management data.
 
 ## Features
 
@@ -19,13 +19,13 @@ A comprehensive web application for tracking tasks, analyzing productivity patte
 ### 📤 Data Export
 - Export all task data to CSV format
 - Includes task name, time spent, category, and date
+- Cells that look like spreadsheet formulas are saved as plain text
 - Timestamped filename for easy organization
 
 ### 🎨 UI/UX Features
 - **Dark/Light Theme**: Toggle between themes with localStorage persistence
-- **Responsive Design**: Mobile-first approach with adaptive layouts
+- **Responsive Design**: Works on phone, tablet and desktop widths
 - **Dashboard Stats**: Quick overview cards showing key metrics
-- **Smooth Animations**: Polished transitions and hover effects
 - **Confirmation Dialogs**: Safe task deletion with confirmation modals
 
 ### 💾 Data Persistence
@@ -35,7 +35,7 @@ A comprehensive web application for tracking tasks, analyzing productivity patte
 
 ## Tech Stack
 
-- **Frontend**: Next.js 15, React 18, TypeScript
+- **Frontend**: Next.js 15, React 19, TypeScript
 - **State Management**: Zustand with persistence middleware
 - **Charts**: Chart.js with react-chartjs-2
 - **Styling**: TailwindCSS with custom design system
@@ -45,34 +45,40 @@ A comprehensive web application for tracking tasks, analyzing productivity patte
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ 
+- Node.js 18.18+ 
 - pnpm
 
 ### Installation
 
 1. Clone or download the project files
 2. Install dependencies:
-\`\`\`bash
+```bash
 pnpm install
-\`\`\`
+```
 
 3. Run the development server:
-\`\`\`bash
+```bash
 pnpm dev
-\`\`\`
+```
 
 4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
+### Tests
+
+```bash
+pnpm test
+```
+
 ### Build for Production
 
-\`\`\`bash
+```bash
 pnpm build
 pnpm start
-\`\`\`
+```
 
 ## Project Structure
 
-\`\`\`
+```
 ├── app/
 │   ├── globals.css          # Global styles and Tailwind config
 │   ├── layout.tsx           # Root layout component
@@ -96,7 +102,7 @@ pnpm start
 ├── utils/
 │   └── export.ts            # CSV export utility
 └── package.json
-\`\`\`
+```
 
 ## Usage
 
@@ -133,26 +139,19 @@ The application includes sample tasks to demonstrate features:
 ### Adding New Categories
 Edit the category options in `stores/task-store.ts`:
 
-\`\`\`typescript
+```typescript
 category: 'Work' | 'Study' | 'Exercise' | 'Personal' | 'Other' | 'YourNewCategory'
-\`\`\`
+```
 
 ### Modifying Chart Colors
 Update colors in chart components (`components/charts/`):
 
-\`\`\`typescript
+```typescript
 const colors = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#6B7280']
-\`\`\`
+```
 
 ### Customizing Themes
 Modify CSS variables in `app/globals.css` for custom color schemes.
-
-## Browser Support
-
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
 
 ## License
 

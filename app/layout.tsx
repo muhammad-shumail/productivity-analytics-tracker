@@ -7,7 +7,6 @@ const inter = Inter({ subsets: ['latin'] })
 export const metadata: Metadata = {
   title: 'Productivity Tracker',
   description: 'Track your time and boost productivity',
-    generator: 'v0.dev'
 }
 
 export default function RootLayout({

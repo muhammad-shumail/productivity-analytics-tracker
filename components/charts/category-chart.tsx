@@ -49,7 +49,7 @@ export default function CategoryChart({ tasks: propTasks }: CategoryChartProps) 
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        position: 'right' as const,
+        display: false, // the cards below are the legend
         labels: {
           color: isDark ? '#ffffff' : '#111827',
           padding: 20,
@@ -187,6 +187,10 @@ export default function CategoryChart({ tasks: propTasks }: CategoryChartProps) 
       percentage: '100%'
     }
   }, [selectedSegment, chartConfig])
+
+  if (chartConfig.total === 0) {
+    return <p className="py-12 text-center text-gray-600 dark:text-gray-400">No tasks in this period</p>
+  }
 
   return (
     <div className="relative">

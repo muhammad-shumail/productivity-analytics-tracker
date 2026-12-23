@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Edit, Trash2, Clock } from 'lucide-react'
+import { parseDateKey } from '@/lib/dates'
 import { useTaskStore, Task } from '@/stores/task-store'
 import { Button } from '@/components/ui/button'
 import TaskForm from '@/components/task-form'
@@ -26,7 +27,7 @@ export default function TaskList({ tasks: propTasks }: TaskListProps) {
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return parseDateKey(dateString).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
@@ -44,7 +45,7 @@ export default function TaskList({ tasks: propTasks }: TaskListProps) {
     return colors[category as keyof typeof colors] || colors.Other
   }
 
-  const displayTasks = propTasks ? tasks : tasks
+  const displayTasks = propTasks ? tasks : [...tasks]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 10)
 
@@ -63,11 +64,11 @@ export default function TaskList({ tasks: propTasks }: TaskListProps) {
         {displayTasks.map((task) => (
           <div
             key={task.id}
-            className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg transition-colors duration-200"
+            className="flex items-center justify-between gap-2 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg transition-colors duration-200"
           >
-            <div className="flex-1">
-              <div className="flex items-center space-x-3">
-                <h3 className="font-medium text-gray-900 dark:text-white">
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="min-w-0 break-words font-medium text-gray-900 dark:text-white">
                   {task.name}
                 </h3>
                 <span className={`px-2 py-1 text-xs font-medium rounded-full ${getCategoryColor(task.category)}`}>
@@ -81,11 +82,12 @@ export default function TaskList({ tasks: propTasks }: TaskListProps) {
               </div>
             </div>
             
-            <div className="flex items-center space-x-2">
+            <div className="flex shrink-0 items-center gap-1">
               <Button
                 onClick={() => setEditingTask(task)}
                 variant="ghost"
                 size="sm"
+                aria-label={`Edit ${task.name}`}
               >
                 <Edit className="w-4 h-4" />
               </Button>
@@ -93,6 +95,7 @@ export default function TaskList({ tasks: propTasks }: TaskListProps) {
                 onClick={() => setDeletingTaskId(task.id)}
                 variant="ghost"
                 size="sm"
+                aria-label={`Delete ${task.name}`}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
               >
                 <Trash2 className="w-4 h-4" />

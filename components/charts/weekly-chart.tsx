@@ -12,6 +12,7 @@ import {
   Legend
 } from 'chart.js'
 import { useTaskStore, Task } from '@/stores/task-store'
+import { daysAgo, parseDateKey, toDateKey } from '@/lib/dates'
 import { useThemeStore } from '@/stores/theme-store'
 
 ChartJS.register(
@@ -47,9 +48,7 @@ export default function WeeklyChart({ tasks: propTasks }: WeeklyChartProps) {
     ]
 
     const last7Days = Array.from({ length: 7 }, (_, i) => {
-      const date = new Date()
-      date.setDate(date.getDate() - (6 - i))
-      return date.toISOString().split('T')[0]
+      return toDateKey(daysAgo(6 - i))
     })
 
     const datasets = categories.map((category, categoryIndex) => {
@@ -73,7 +72,7 @@ export default function WeeklyChart({ tasks: propTasks }: WeeklyChartProps) {
     })
 
     const labels = last7Days.map(date => 
-      new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+      parseDateKey(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
     )
 
     return { labels, datasets, last7Days, colors }
@@ -172,7 +171,9 @@ export default function WeeklyChart({ tasks: propTasks }: WeeklyChartProps) {
           padding: 10,
           callback: (value: any) => {
             const hours = Math.floor(value / 60)
-            return hours > 0 ? `${hours}h` : `${value}m`
+            const mins = value % 60
+            if (hours === 0) return `${mins}m`
+            return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
           }
         },
         border: {
@@ -238,7 +239,7 @@ export default function WeeklyChart({ tasks: propTasks }: WeeklyChartProps) {
       const hours = Math.floor(total / 60)
       const mins = total % 60
       return {
-        date: new Date(date).toLocaleDateString('en-US', { weekday: 'short' }),
+        date: parseDateKey(date).toLocaleDateString('en-US', { weekday: 'short' }),
         total: `${hours}h ${mins}m`,
         taskCount: dayTasks.length
       }

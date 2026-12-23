@@ -6,6 +6,8 @@ import { useTaskStore } from '@/stores/task-store'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { toDateKey } from '@/lib/dates'
+import { validateTask } from '@/lib/task-validation'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 interface TaskFormProps {
@@ -17,41 +19,35 @@ export default function TaskForm({ onClose, task }: TaskFormProps) {
   const { addTask, updateTask } = useTaskStore()
   const [formData, setFormData] = useState({
     name: task?.name || '',
-    timeSpent: task?.timeSpent || 0,
+    hours: task ? String(Math.floor(task.timeSpent / 60)) : '',
+    minutes: task ? String(task.timeSpent % 60) : '',
     category: task?.category || 'Work',
-    date: task?.date || new Date().toISOString().split('T')[0]
+    date: task?.date || toDateKey()
   })
+  const [error, setError] = useState('')
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (!formData.name.trim()) return
+
+    const result = validateTask(formData.name, formData.hours, formData.minutes)
+    if ('error' in result) {
+      setError(result.error)
+      return
+    }
+    const values = {
+      name: formData.name.trim(),
+      timeSpent: result.minutes,
+      category: formData.category,
+      date: formData.date
+    }
 
     if (task) {
-      updateTask(task.id, formData)
+      updateTask(task.id, values)
     } else {
-      addTask(formData)
+      addTask(values)
     }
-    
-    onClose()
-  }
 
-  const handleTimeChange = (field: 'hours' | 'minutes', value: string) => {
-    const numValue = parseInt(value) || 0
-    const currentHours = Math.floor(formData.timeSpent / 60)
-    const currentMinutes = formData.timeSpent % 60
-    
-    if (field === 'hours') {
-      setFormData(prev => ({
-        ...prev,
-        timeSpent: numValue * 60 + currentMinutes
-      }))
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        timeSpent: currentHours * 60 + numValue
-      }))
-    }
+    onClose()
   }
 
   return (
@@ -66,7 +62,10 @@ export default function TaskForm({ onClose, task }: TaskFormProps) {
           </Button>
         </div>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {error && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>
+          )}
           <div>
             <Label htmlFor="name">Task Name</Label>
             <Input
@@ -85,9 +84,10 @@ export default function TaskForm({ onClose, task }: TaskFormProps) {
                 <Input
                   type="number"
                   min="0"
-                  max="23"
-                  value={Math.floor(formData.timeSpent / 60)}
-                  onChange={(e) => handleTimeChange('hours', e.target.value)}
+                  max="24"
+                  aria-label="Hours"
+                  value={formData.hours}
+                  onChange={(e) => setFormData(prev => ({ ...prev, hours: e.target.value }))}
                   placeholder="Hours"
                 />
               </div>
@@ -96,8 +96,9 @@ export default function TaskForm({ onClose, task }: TaskFormProps) {
                   type="number"
                   min="0"
                   max="59"
-                  value={formData.timeSpent % 60}
-                  onChange={(e) => handleTimeChange('minutes', e.target.value)}
+                  aria-label="Minutes"
+                  value={formData.minutes}
+                  onChange={(e) => setFormData(prev => ({ ...prev, minutes: e.target.value }))}
                   placeholder="Minutes"
                 />
               </div>

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { Search, Filter, Plus } from 'lucide-react'
+import { inRange, Range } from '@/lib/dates'
 import { useTaskStore } from '@/stores/task-store'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,28 +35,10 @@ export default function TasksPage() {
 
     // Date filter
     if (dateFilter !== 'all') {
-      const today = new Date()
-      const todayStr = today.toISOString().split('T')[0]
-      
-      switch (dateFilter) {
-        case 'today':
-          filtered = filtered.filter(task => task.date === todayStr)
-          break
-        case 'week':
-          const weekStart = new Date(today)
-          weekStart.setDate(today.getDate() - today.getDay())
-          const weekStartStr = weekStart.toISOString().split('T')[0]
-          filtered = filtered.filter(task => task.date >= weekStartStr)
-          break
-        case 'month':
-          const monthStart = new Date(today.getFullYear(), today.getMonth(), 1)
-          const monthStartStr = monthStart.toISOString().split('T')[0]
-          filtered = filtered.filter(task => task.date >= monthStartStr)
-          break
-      }
+      filtered = inRange(filtered, dateFilter as Range)
     }
 
-    return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    return [...filtered].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
   }, [tasks, searchTerm, categoryFilter, dateFilter])
 
   const totalTime = filteredTasks.reduce((sum, task) => sum + task.timeSpent, 0)
@@ -67,8 +50,8 @@ export default function TasksPage() {
 
   return (
     <>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="p-4 md:p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Tasks
@@ -133,7 +116,7 @@ export default function TasksPage() {
               </Select>
             </div>
             
-            <div className="mt-4 flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600 dark:text-gray-400">
               <span>
                 Showing {filteredTasks.length} of {tasks.length} tasks
               </span>

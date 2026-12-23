@@ -3,11 +3,12 @@
 import { useMemo } from 'react'
 import { Clock, Target, TrendingUp, Calendar, Award, Zap } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
+import { daysInRange, Range } from '@/lib/dates'
 import { Task } from '@/stores/task-store'
 
 interface AnalyticsStatsProps {
   tasks: Task[]
-  timeRange: string
+  timeRange: Range
 }
 
 export default function AnalyticsStats({ tasks, timeRange }: AnalyticsStatsProps) {
@@ -27,28 +28,13 @@ export default function AnalyticsStats({ tasks, timeRange }: AnalyticsStatsProps
     const mostProductiveCategory = Object.entries(categoryTimes)
       .sort(([,a], [,b]) => b - a)[0]?.[0] || 'None'
     
-    // Calculate daily average based on time range
-    let days = 1
-    switch (timeRange) {
-      case 'week':
-        days = 7
-        break
-      case 'month':
-        days = 30
-        break
-      case 'quarter':
-        days = 90
-        break
-      case 'year':
-        days = 365
-        break
-    }
-    
+    // Days elapsed in the chosen period, including today
+    const days = daysInRange(timeRange, tasks.map(task => task.date))
     const dailyAverage = totalTime / days
-    
-    // Calculate productivity score (arbitrary metric)
-    const productivityScore = Math.min(100, Math.round((totalTime / (days * 60)) * 100)) // Based on 1 hour per day target
-    
+
+    // Share of a one-hour-a-day goal
+    const productivityScore = Math.min(100, Math.round((totalTime / (days * 60)) * 100))
+
     return {
       totalTime,
       totalTasks,
@@ -105,7 +91,7 @@ export default function AnalyticsStats({ tasks, timeRange }: AnalyticsStatsProps
       bgColor: 'bg-pink-50 dark:bg-pink-900/20'
     },
     {
-      title: 'Productivity Score',
+      title: '1h a day goal',
       value: `${stats.productivityScore}%`,
       icon: Zap,
       color: 'text-indigo-600 dark:text-indigo-400',
